@@ -30,7 +30,8 @@ java -cp bin com.bananaquiz.peripherals.QuizLoginGUI
 - every answer writes itself into `~/.bananaquiz/scores.txt`, so there's no
   save button anymore
 - the leaderboard shows everyone the same full list, one row per player
-  (their best game), highest score first
+  (their best game), highest score first, with a current column for each
+  player's latest run so a game in progress is visible to everyone
 - the quiz opens full screen with the leaderboard down the right edge. it
   re-reads scores.txt every 5 seconds so a score saved somewhere else turns
   up without pressing anything, and the Leaderboard window does the same.

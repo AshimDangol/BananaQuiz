@@ -10,20 +10,30 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 // scores window, built on BoardPanel so the table logic lives in one place
+/** Standalone leaderboard window.
+ */
 public class BoardGUI extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 
+	/** Shared leaderboard table. */
 	BoardPanel panel;
+	/** Player returning to the menu. */
 	String user;
 
+	/** @param user player returning to the menu
+	 */
 	public BoardGUI(String user) {
 		super("Leaderboard");
 		Theme.apply();
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		this.user = user;
+		AnimatedBackground bg = new AnimatedBackground();
+		setContentPane(bg);
+		bg.start();
 
 		panel = new BoardPanel();
+		panel.setOpaque(false);
 		// polls like the quiz panel, so a score saved elsewhere turns up
 		// without pressing Refresh (timer stops itself when we dispose)
 		panel.startLive();
@@ -46,6 +56,7 @@ public class BoardGUI extends JFrame {
 			}
 		});
 		JPanel south = new JPanel();
+		south.setOpaque(false);
 		south.add(refresh);
 		south.add(back);
 		add(south, BorderLayout.SOUTH);

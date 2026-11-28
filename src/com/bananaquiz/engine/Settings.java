@@ -10,10 +10,18 @@ import java.util.List;
 // per-user settings, one shared file in ~/.bananaquiz like the other data
 // files. lines are user:key=value, usernames cannot hold ':' or '=' so the
 // split stays unambiguous, and the name never becomes a file path
+/** Per-user options stored as user:key=value lines in settings.txt.
+ */
 public class Settings {
 
+	/** Seconds per question, clamped to 10-60 on load.
+	 */
 	public int seconds = 20;
+	/** Whether the in-quiz leaderboard is shown.
+	 */
 	public boolean liveBoard = true;
+	/** Whether offline questions get a tag.
+	 */
 	public boolean showOffline = true;
 
 	String user;
@@ -25,11 +33,16 @@ public class Settings {
 		return new File(d, "settings.txt").getAbsolutePath();
 	}
 
+	/** Loads one user's settings, falling back to defaults.
+	 * @param user player name, null is treated as an empty name
+	 */
 	public Settings(String user) {
 		this.user = user == null ? "" : user;
 		load();
 	}
 
+	/** Reads the shared file, applies defaults and clamps the timer.
+	 */
 	public void load() {
 		seconds = 20;
 		liveBoard = true;
@@ -70,6 +83,8 @@ public class Settings {
 		}
 	}
 
+	/** Rewrites this user's lines and leaves other users alone.
+	 */
 	public void save() {
 		try {
 			List<String> keep = new ArrayList<String>();

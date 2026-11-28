@@ -12,13 +12,23 @@ import javax.imageio.ImageIO;
 
 // banana bonus round, uses https://marcconrad.com/uob/banana/doc.php
 // same csv+base64 style as the tomato api, so easy to compare in video
+/** Fetches one banana puzzle over HTTPS, with a bundled offline fallback.
+ */
 public class BananaFetch {
 
 	// bundled together so image and answer can never get mixed up
 	// between two fetches running at the same time
+	/** A picture and its answer kept together so two fetches cannot mix them up.
+	 */
 	public static class Question {
+		/** The puzzle picture.
+		 */
 		public final BufferedImage image;
+		/** The correct digit for this picture.
+		 */
 		public final int solution;
+		/** True when the bundled fallback picture was used.
+		 */
 		public final boolean offline;
 
 		Question(BufferedImage image, int solution, boolean offline) {
@@ -28,8 +38,14 @@ public class BananaFetch {
 		}
 	}
 
+	/** Last committed puzzle picture.
+	 */
 	public BufferedImage image = null;
+	/** Answer for the last committed picture.
+	 */
 	public int solution = -1;
+	/** Whether the last committed picture came from the bundled fallback.
+	 */
 	public boolean offline = false;
 
 	String readUrl(String urlString) {
@@ -55,6 +71,9 @@ public class BananaFetch {
 
 	// fetches without touching the public fields, the caller decides
 	// when to commit the result, so a stale fetch can be thrown away
+	/** Fetches a puzzle without touching the committed fields.
+	 * @return the new puzzle, or null only if the bundled picture is missing
+	 */
 	public Question fetch() {
 		String api = "https://marcconrad.com/uob/banana/api.php?out=csv&base64=yes";
 		String raw = readUrl(api);
@@ -93,6 +112,9 @@ public class BananaFetch {
 		}
 	}
 
+	/** Publishes a fetched puzzle to the engine.
+	 * @param q puzzle to commit
+	 */
 	public void commit(Question q) {
 		image = q.image;
 		solution = q.solution;
@@ -100,6 +122,9 @@ public class BananaFetch {
 	}
 
 	// fetch and commit in one go, used by tests
+	/** Fetches and commits in one go.
+	 * @return false if no question could be loaded
+	 */
 	public boolean next() {
 		Question q = fetch();
 		if (q == null) {
