@@ -14,6 +14,8 @@ import javax.swing.Timer;
 // a Swing Timer bumps one alpha value every STEP_MS and paintComponent
 // draws straight through an AlphaComposite, so no per-frame images get
 // built the way the old fadeIn loop did
+/** Draws the puzzle picture with a short alpha fade-in.
+ */
 public class FadeImagePanel extends JPanel {
 
 	private static final long serialVersionUID = 1L;
@@ -25,17 +27,26 @@ public class FadeImagePanel extends JPanel {
 	// never blow the photo up past 1.5x its real size, past that it goes soft
 	private static final double ZOOM = 1.5;
 
+	/** Current picture, null for a placeholder. */
 	private BufferedImage image = null;
+	/** Text shown when there is no picture. */
 	private String placeholder = "";
+	/** Fade opacity. */
 	private float alpha = 1f;
+	/** Fade timer. */
 	private Timer fade = null;
 
+	/** Creates an empty panel.
+	 */
 	public FadeImagePanel() {
 		setOpaque(true);
 	}
 
 	// keeps the full size picture and lets paintComponent scale it, so the
 	// photo stays sharp whatever the window ends up being
+	/** Shows a new picture and fades it in.
+	 * @param img picture to show
+	 */
 	public void setImage(BufferedImage img) {
 		stopFade();
 		this.image = img;
@@ -46,6 +57,9 @@ public class FadeImagePanel extends JPanel {
 		startFade();
 	}
 
+	/** Shows a text placeholder instead of a picture.
+	 * @param text placeholder text
+	 */
 	public void setPlaceholder(String text) {
 		stopFade();
 		this.image = null;
@@ -56,6 +70,8 @@ public class FadeImagePanel extends JPanel {
 	}
 
 	// called on menu/logout/skip so no timer outlives the question
+	/** Stops the fade timer so it cannot outlive a question.
+	 */
 	public void stopFade() {
 		if (fade != null && fade.isRunning()) {
 			fade.stop();

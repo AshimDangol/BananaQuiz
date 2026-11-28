@@ -9,6 +9,8 @@ import java.util.List;
 
 // scores.txt lines: name:score:tries:mode
 // kept simple so it runs with no db
+/** Appends every game to scores.txt and ranks the best one per player.
+ */
 public class Board {
 
 	static String file() {
@@ -18,12 +20,27 @@ public class Board {
 		return new java.io.File(d, "scores.txt").getAbsolutePath();
 	}
 
+	/** One saved game.
+	 */
 	public static class Row {
+		/** Player name.
+		 */
 		public String name;
+		/** Correct answers in that game.
+		 */
 		public int score;
+		/** Answers plus timeouts in that game.
+		 */
 		public int tries;
+		/** Quiz mode that produced the game.
+		 */
 		public String mode;
 
+		/** @param name player name
+		 * @param score correct answers
+		 * @param tries answers plus timeouts
+		 * @param mode quiz mode
+		 */
 		public Row(String name, int score, int tries, String mode) {
 			this.name = name;
 			this.score = score;
@@ -32,6 +49,12 @@ public class Board {
 		}
 	}
 
+	/** Appends one game; bad writes are logged and ignored.
+	 * @param name player name
+	 * @param score correct answers
+	 * @param tries answers plus timeouts
+	 * @param mode quiz mode
+	 */
 	public static void save(String name, int score, int tries, String mode) {
 		String line = name + ":" + score + ":" + tries + ":" + mode + "\n";
 		try {
@@ -42,6 +65,10 @@ public class Board {
 		}
 	}
 
+	/** Ranks the best game per player, highest score then fewest tries.
+	 * @param n maximum rows to return
+	 * @return ranked rows, empty when the file has none
+	 */
 	public static List<Row> top(int n) {
 		List<Row> rows = new ArrayList<Row>();
 		try {

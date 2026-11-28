@@ -17,54 +17,72 @@ import javax.swing.JPanel;
 import com.bananaquiz.engine.Settings;
 
 // per-user options, saved to ~/.bananaquiz/settings.txt
+/** Per-user settings window.
+ */
 public class SettingsGUI extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 
+	/** Player whose settings are edited. */
 	String user;
 
+	/** @param user player whose settings are edited
+	 */
 	public SettingsGUI(final String user) {
 		super("Settings - " + user);
 		Theme.apply();
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		this.user = user;
-		final Settings s = new Settings(user);
+		AnimatedBackground bg = new AnimatedBackground();
+		setContentPane(bg);
+		bg.start();
+		getContentPane().add(buildPanel(new Settings(user)));
+		setMinimumSize(new java.awt.Dimension(360, 300));
+		Theme.openCentered(this);
+		setVisible(true);
+	}
 
+	private JPanel buildPanel(final Settings s) {
 		JPanel panel = new JPanel(new GridBagLayout());
+		panel.setOpaque(false);
 		GridBagConstraints c = new GridBagConstraints();
 		c.insets = new Insets(8, 10, 8, 10);
 		c.fill = GridBagConstraints.HORIZONTAL;
 		c.anchor = GridBagConstraints.WEST;
+		JButton save = buildFields(panel, c, s);
+		buildButtons(panel, c, s, save);
+		return panel;
+	}
 
+	private JButton buildFields(JPanel panel, GridBagConstraints c, Settings s) {
 		Integer[] secs = { 10, 15, 20, 30, 45, 60 };
 		final JComboBox<Integer> secBox = new JComboBox<Integer>(secs);
 		secBox.setSelectedItem(s.seconds);
-
 		final JCheckBox boardBox = new JCheckBox("show live leaderboard while playing",
 				s.liveBoard);
 		final JCheckBox offBox = new JCheckBox("tag questions loaded offline", s.showOffline);
-
+		boardBox.setForeground(Theme.CARD_BG);
+		offBox.setForeground(Theme.CARD_BG);
 		c.gridx = 0;
 		c.gridy = 0;
-		panel.add(new JLabel("seconds per question:"), c);
+		JLabel secLabel = new JLabel("seconds per question:");
+		secLabel.setForeground(Theme.CARD_BG);
+		panel.add(secLabel, c);
 		c.gridx = 1;
 		panel.add(secBox, c);
-
 		c.gridx = 0;
 		c.gridy = 1;
 		c.gridwidth = 2;
 		panel.add(boardBox, c);
-
 		c.gridy = 2;
 		panel.add(offBox, c);
+		return wireSave(secBox, boardBox, offBox, s);
+	}
 
-		c.gridy = 3;
-		c.fill = GridBagConstraints.NONE;
-		c.anchor = GridBagConstraints.CENTER;
+	private JButton wireSave(final JComboBox<Integer> secBox, final JCheckBox boardBox,
+			final JCheckBox offBox, final Settings s) {
 		JButton save = new JButton("save");
 		Theme.button(save, Theme.ACCENT);
-		panel.add(save, c);
-
 		save.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				s.seconds = (Integer) secBox.getSelectedItem();
@@ -75,7 +93,14 @@ public class SettingsGUI extends JFrame {
 				back();
 			}
 		});
+		return save;
+	}
 
+	private void buildButtons(JPanel panel, GridBagConstraints c, Settings s, JButton save) {
+		c.gridy = 3;
+		c.fill = GridBagConstraints.NONE;
+		c.anchor = GridBagConstraints.CENTER;
+		panel.add(save, c);
 		c.gridy = 4;
 		JButton back = new JButton("back");
 		Theme.button(back, Theme.SURFACE);
@@ -85,13 +110,7 @@ public class SettingsGUI extends JFrame {
 			}
 		});
 		panel.add(back, c);
-
-		getContentPane().add(panel);
-		setMinimumSize(new java.awt.Dimension(360, 300));
-		Theme.openCentered(this);
-		setVisible(true);
 	}
-
 	// menu disposes itself when it opens this window, so close the loop here
 	void back() {
 		new MenuGUI(user);

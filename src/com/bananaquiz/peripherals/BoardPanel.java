@@ -13,6 +13,8 @@ import com.bananaquiz.engine.Board;
 
 // scores table on its own so the leaderboard window and the live panel in
 // the quiz can share it. everyone gets the same full ranked list
+/** Leaderboard table shared by the standalone window and the in-quiz panel.
+ */
 public class BoardPanel extends JPanel {
 
 	private static final long serialVersionUID = 1L;
@@ -20,9 +22,13 @@ public class BoardPanel extends JPanel {
 	static final String[] COLS = { "#", "name", "score", "tries", "mode" };
 	static final int REFRESH_MS = 5000;
 
+	/** Ranked score table. */
 	JTable table = new JTable();
+	/** Five-second refresh timer. */
 	Timer live = null;
 
+	/** Builds the table and loads the current scores.
+	 */
 	public BoardPanel() {
 		super(new BorderLayout());
 		table.setRowHeight(24);
@@ -33,6 +39,8 @@ public class BoardPanel extends JPanel {
 	}
 
 	// re-read scores.txt and repaint the rows
+	/** Re-reads scores.txt and replaces the table model.
+	 */
 	public void load() {
 		List<Board.Row> rows = Board.top(50);
 		String[][] out;
@@ -58,6 +66,8 @@ public class BoardPanel extends JPanel {
 	}
 
 	// polls scores.txt so another window saving a score shows up on its own
+	/** Starts the five-second refresh timer.
+	 */
 	public void startLive() {
 		if (live != null && live.isRunning()) {
 			return;
@@ -67,6 +77,8 @@ public class BoardPanel extends JPanel {
 	}
 
 	// called on menu/logout/close so no timer outlives the window
+	/** Stops the refresh timer.
+	 */
 	public void stopLive() {
 		if (live != null && live.isRunning()) {
 			live.stop();

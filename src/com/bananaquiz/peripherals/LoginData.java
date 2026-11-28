@@ -14,6 +14,8 @@ import java.util.UUID;
 // login logic, started from the TomatoFull example from the unit, extended by me
 // hashing idea from https://stackoverflow.com/questions/33036467/sha-256-password-hashing-in-java
 // session file works like a cookie, idea from week 5 slides on cookies
+/** Salted password hashes, roles and a file-backed session token.
+ */
 public class LoginData {
 
 	static final String USER_FILE = "users.txt";
@@ -36,6 +38,8 @@ public class LoginData {
 	Map<String, String> hashes = new HashMap<String, String>();
 	Map<String, String> roles = new HashMap<String, String>();
 
+	/** Loads users and creates the seeded admin account if it is missing.
+	 */
 	public LoginData() {
 		loadUsers();
 		if (!hashes.containsKey("Ada")) {
@@ -125,10 +129,19 @@ public class LoginData {
 		}
 	}
 
+	/** @param username name to look up
+	 * @return true when the name is registered
+	 */
 	public boolean userExists(String username) {
 		return hashes.containsKey(username);
 	}
 
+	/** Adds a normal user with a fresh random salt.
+	 * @param username name, no ':' or '='
+	 * @param passwd password, at least 4 characters
+	 * @return false when the name is taken or invalid
+	 * @throws Exception if the password hash cannot be computed
+	 */
 	public boolean addUser(String username, String passwd) throws Exception {
 		if (username == null || passwd == null) {
 			return false;
@@ -156,19 +169,35 @@ public class LoginData {
 	}
 
 	// roles are only ever set here or for Ada, never from a form
+	/** @param username name to look up
+	 * @return admin or user
+	 */
 	public String getRole(String username) {
 		String r = roles.get(username);
 		return r == null ? "user" : r;
 	}
 
+	/** @param username name to look up
+	 * @return true for the admin role
+	 */
 	public boolean isAdmin(String username) {
 		return getRole(username).equals("admin");
 	}
 
+	/** Alias used by the login form.
+	 * @param username name to check
+	 * @param passwd supplied password
+	 * @return true when the password matches
+	 */
 	public boolean checkPassword(String username, String passwd) {
 		return checkLogin(username, passwd);
 	}
 
+	/** Compares a salted hash against the stored one.
+	 * @param username name to check
+	 * @param passwd supplied password
+	 * @return true when the password matches
+	 */
 	public boolean checkLogin(String username, String passwd) {
 		if (username == null || passwd == null) {
 			return false;
@@ -185,6 +214,10 @@ public class LoginData {
 		}
 	}
 
+	/** Writes a UUID token with a 30-minute expiry.
+	 * @param username name to bind to the session
+	 * @return the new token
+	 */
 	public String createSession(String username) {
 		String token = UUID.randomUUID().toString();
 		long expiry = System.currentTimeMillis() + SESSION_MINS * 60 * 1000;
@@ -198,6 +231,8 @@ public class LoginData {
 		return token;
 	}
 
+	/** @return the session user while the token is unexpired, else null
+	 */
 	public String checkSession() {
 		Path p = dataPath(SESSION_FILE);
 		if (!Files.exists(p)) {
@@ -225,6 +260,8 @@ public class LoginData {
 		}
 	}
 
+	/** Deletes the session file.
+	 */
 	public void clearSession() {
 		try {
 			Files.deleteIfExists(dataPath(SESSION_FILE));
