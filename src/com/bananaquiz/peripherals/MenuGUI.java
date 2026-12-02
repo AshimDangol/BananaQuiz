@@ -2,6 +2,7 @@ package com.bananaquiz.peripherals;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -31,10 +32,11 @@ public class MenuGUI extends JFrame {
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		AnimatedBackground bg = new AnimatedBackground();
 		setContentPane(bg);
+		setLayout(new BorderLayout());
 		bg.start();
 		getContentPane().add(Theme.banner("Banana Quiz", 22), BorderLayout.NORTH);
 		getContentPane().add(buildPanel(user), BorderLayout.CENTER);
-		setMinimumSize(new Dimension(340, 300));
+		setMinimumSize(new Dimension(400, 320));
 		Theme.openCentered(this);
 		setVisible(true);
 	}
@@ -45,6 +47,7 @@ public class MenuGUI extends JFrame {
 		panel.setBorder(new EmptyBorder(16, 24, 16, 24));
 		String role = new LoginData().getRole(name);
 		JLabel hi = new JLabel("hi " + name + " (" + role + "), pick one:", JLabel.CENTER);
+		hi.setFont(Theme.bodyFont(Font.PLAIN));
 		hi.setForeground(Theme.CARD_BG);
 		panel.add(hi);
 		for (JButton b : buildButtons(name)) {

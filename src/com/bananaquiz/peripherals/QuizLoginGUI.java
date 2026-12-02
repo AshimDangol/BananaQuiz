@@ -2,6 +2,7 @@ package com.bananaquiz.peripherals;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -61,7 +62,7 @@ public class QuizLoginGUI extends JFrame {
 		add(buildForm(), BorderLayout.CENTER);
 		add(buildButtons(), BorderLayout.SOUTH);
 		getRootPane().setDefaultButton(blogin);
-		setMinimumSize(new Dimension(340, 260));
+		setMinimumSize(new Dimension(400, 300));
 		Theme.openCentered(this);
 		// window shows itself only when there is no session to resume;
 		// a saved session opens the menu instead, so callers must not
@@ -76,6 +77,8 @@ public class QuizLoginGUI extends JFrame {
 	}
 
 	private JPanel buildForm() {
+		txuser.setFont(Theme.bodyFont(Font.PLAIN));
+		pass.setFont(Theme.bodyFont(Font.PLAIN));
 		JPanel form = new JPanel(new GridBagLayout());
 		form.setOpaque(false);
 		form.setBorder(new EmptyBorder(18, 24, 10, 24));
@@ -85,6 +88,7 @@ public class QuizLoginGUI extends JFrame {
 		c.gridx = 0;
 		c.gridy = 0;
 		JLabel userLabel = new JLabel("username:");
+		userLabel.setFont(Theme.bodyFont(Font.PLAIN));
 		userLabel.setForeground(Theme.CARD_BG);
 		form.add(userLabel, c);
 		c.gridx = 1;
@@ -92,6 +96,7 @@ public class QuizLoginGUI extends JFrame {
 		c.gridx = 0;
 		c.gridy = 1;
 		JLabel passLabel = new JLabel("password:");
+		passLabel.setFont(Theme.bodyFont(Font.PLAIN));
 		passLabel.setForeground(Theme.CARD_BG);
 		form.add(passLabel, c);
 		c.gridx = 1;
@@ -99,6 +104,7 @@ public class QuizLoginGUI extends JFrame {
 		c.gridx = 1;
 		c.gridy = 2;
 		c.anchor = GridBagConstraints.CENTER;
+		remember.setFont(Theme.bodyFont(Font.PLAIN));
 		remember.setForeground(Theme.CARD_BG);
 		form.add(remember, c);
 		return form;

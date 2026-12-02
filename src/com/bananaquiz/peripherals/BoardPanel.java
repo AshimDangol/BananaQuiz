@@ -31,7 +31,12 @@ public class BoardPanel extends JPanel {
 	 */
 	public BoardPanel() {
 		super(new BorderLayout());
-		table.setRowHeight(24);
+		table.setRowHeight(26);
+		table.setFont(Theme.bodyFont(java.awt.Font.PLAIN));
+		table.setForeground(Theme.TEXT);
+		table.getTableHeader().setFont(Theme.smallFont(java.awt.Font.BOLD));
+		table.getTableHeader().setBackground(Theme.CARD_BORDER);
+		table.getTableHeader().setForeground(Theme.TEXT);
 		table.setFillsViewportHeight(true);
 		table.setDefaultEditor(Object.class, null);
 		add(new JScrollPane(table), BorderLayout.CENTER);

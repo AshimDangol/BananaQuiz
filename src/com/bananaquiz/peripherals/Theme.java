@@ -9,8 +9,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -32,10 +30,10 @@ public class Theme {
 	public static final Color HEADER_FG = new Color(255, 255, 255);
 	/** Primary button colour.
 	 */
-	public static final Color ACCENT = new Color(41, 128, 185);
+	public static final Color ACCENT = new Color(59, 130, 246);
 	/** Secondary button colour.
 	 */
-	public static final Color SURFACE = new Color(108, 117, 125);
+	public static final Color SURFACE = new Color(100, 116, 139);
 	/** Correct-answer flash.
 	 */
 	public static final Color GOOD = new Color(39, 174, 96);
@@ -56,6 +54,8 @@ public class Theme {
 	public static final Color TEXT = new Color(44, 62, 80);
 
 	static final String UI_FONT = "Segoe UI";
+	static final float BODY_SIZE = 14f;
+	static final float SMALL_SIZE = 12f;
 
 	// segoe ui on windows, falls back to plain sans on other systems
 	/** Segoe UI when present, plain sans elsewhere.
@@ -71,6 +71,20 @@ public class Theme {
 		return f.deriveFont(size);
 	}
 
+	/** @param style Font style bits
+	 * @return the standard 14px body font
+	 */
+	public static Font bodyFont(int style) {
+		return font(style, BODY_SIZE);
+	}
+
+	/** @param style Font style bits
+	 * @return the 12px font for headers and hints
+	 */
+	public static Font smallFont(int style) {
+		return font(style, SMALL_SIZE);
+	}
+
 	/** Installs Nimbus (when available) and the default fonts.
 	 */
 	public static void apply() {
@@ -84,8 +98,15 @@ public class Theme {
 		} catch (Exception e) {
 			System.out.println("nimbus missing, using default");
 		}
-		UIManager.put("Button.font", font(Font.BOLD, 13));
-		UIManager.put("Label.font", font(Font.PLAIN, 13));
+		UIManager.put("Button.font", bodyFont(Font.PLAIN));
+		UIManager.put("Label.font", bodyFont(Font.PLAIN));
+		UIManager.put("TextField.font", bodyFont(Font.PLAIN));
+		UIManager.put("PasswordField.font", bodyFont(Font.PLAIN));
+		UIManager.put("CheckBox.font", bodyFont(Font.PLAIN));
+		UIManager.put("ComboBox.font", bodyFont(Font.PLAIN));
+		UIManager.put("Table.font", bodyFont(Font.PLAIN));
+		UIManager.put("TableHeader.font", smallFont(Font.BOLD));
+		UIManager.put("CheckBox.foreground", CARD_BG);
 	}
 
 	// flat button, white text, subtle darker edge, lightens on hover
@@ -94,24 +115,11 @@ public class Theme {
 	 * @param bg resting background colour
 	 */
 	public static void button(final JButton b, final Color bg) {
-		b.setOpaque(true);
+		b.setUI(new FlatButtonUI());
 		b.setBackground(bg);
 		b.setForeground(Color.WHITE);
+		b.setFont(bodyFont(Font.PLAIN));
 		b.setFocusPainted(false);
-		b.setBorder(BorderFactory.createCompoundBorder(
-				roundedBorder(18, 1),
-				BorderFactory.createEmptyBorder(9, 18, 9, 18)));
-		b.addMouseListener(new MouseAdapter() {
-			public void mouseEntered(MouseEvent e) {
-				if (b.isEnabled()) {
-					b.setBackground(bg.brighter());
-				}
-			}
-
-			public void mouseExited(MouseEvent e) {
-				b.setBackground(bg);
-			}
-		});
 	}
 
 	// navy to blue gradient header, nicer than a flat block
@@ -153,8 +161,8 @@ public class Theme {
 	 */
 	public static javax.swing.border.Border card() {
 		return BorderFactory.createCompoundBorder(
-				roundedBorder(14, 1),
-				BorderFactory.createEmptyBorder(8, 8, 8, 8));
+				roundedBorder(18, 1),
+				BorderFactory.createEmptyBorder(12, 12, 12, 12));
 	}
 
 	// every window opens through here: pack, never smaller than its minimum,

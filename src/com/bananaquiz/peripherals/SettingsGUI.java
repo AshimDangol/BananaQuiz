@@ -1,5 +1,6 @@
 package com.bananaquiz.peripherals;
 
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -35,9 +36,10 @@ public class SettingsGUI extends JFrame {
 		this.user = user;
 		AnimatedBackground bg = new AnimatedBackground();
 		setContentPane(bg);
+		setLayout(new java.awt.BorderLayout());
 		bg.start();
 		getContentPane().add(buildPanel(new Settings(user)));
-		setMinimumSize(new java.awt.Dimension(360, 300));
+		setMinimumSize(new java.awt.Dimension(440, 320));
 		Theme.openCentered(this);
 		setVisible(true);
 	}
@@ -57,15 +59,19 @@ public class SettingsGUI extends JFrame {
 	private JButton buildFields(JPanel panel, GridBagConstraints c, Settings s) {
 		Integer[] secs = { 10, 15, 20, 30, 45, 60 };
 		final JComboBox<Integer> secBox = new JComboBox<Integer>(secs);
+		secBox.setFont(Theme.bodyFont(Font.PLAIN));
 		secBox.setSelectedItem(s.seconds);
 		final JCheckBox boardBox = new JCheckBox("show live leaderboard while playing",
 				s.liveBoard);
 		final JCheckBox offBox = new JCheckBox("tag questions loaded offline", s.showOffline);
+		boardBox.setFont(Theme.bodyFont(Font.PLAIN));
+		offBox.setFont(Theme.bodyFont(Font.PLAIN));
 		boardBox.setForeground(Theme.CARD_BG);
 		offBox.setForeground(Theme.CARD_BG);
 		c.gridx = 0;
 		c.gridy = 0;
 		JLabel secLabel = new JLabel("seconds per question:");
+		secLabel.setFont(Theme.bodyFont(Font.PLAIN));
 		secLabel.setForeground(Theme.CARD_BG);
 		panel.add(secLabel, c);
 		c.gridx = 1;

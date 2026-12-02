@@ -115,6 +115,7 @@ public class QuizGUI extends JFrame implements ActionListener {
 		status.setBackground(Theme.HEADER_BG);
 		status.setBorder(new javax.swing.border.EmptyBorder(6, 10, 6, 10));
 		scoreLabel = new JLabel("player: " + player + "  score: 0");
+		scoreLabel.setFont(Theme.bodyFont(Font.PLAIN));
 		scoreLabel.setForeground(Theme.HEADER_FG);
 		timerLabel = new JLabel(timeMax + "s", JLabel.RIGHT);
 		timerLabel.setForeground(Theme.HEADER_FG);
@@ -159,7 +160,7 @@ public class QuizGUI extends JFrame implements ActionListener {
 		JPanel center = new JPanel(new BorderLayout(0, 6));
 		center.setOpaque(false);
 		question = new JLabel("loading...", JLabel.CENTER);
-		question.setFont(Theme.font(Font.BOLD, 16));
+		question.setFont(Theme.bodyFont(Font.BOLD));
 		question.setForeground(Theme.CARD_BG);
 		question.setBorder(new javax.swing.border.EmptyBorder(6, 4, 6, 4));
 		center.add(question, BorderLayout.NORTH);
@@ -175,7 +176,7 @@ public class QuizGUI extends JFrame implements ActionListener {
 		digits.setBorder(new javax.swing.border.EmptyBorder(4, 0, 4, 0));
 		for (int i = 0; i < 10; i++) {
 			numBtns[i] = new JButton(String.valueOf(i));
-			numBtns[i].setFont(Theme.font(Font.BOLD, 16));
+			numBtns[i].setFont(Theme.bodyFont(Font.BOLD));
 			numBtns[i].setActionCommand("num" + i);
 			numBtns[i].addActionListener(this);
 			Theme.button(numBtns[i], Theme.ACCENT);
@@ -209,6 +210,7 @@ public class QuizGUI extends JFrame implements ActionListener {
 
 	private JScrollPane buildInfoPanel() {
 		info = new JTextArea(3, 40);
+		info.setFont(Theme.bodyFont(Font.PLAIN));
 		info.setEditable(false);
 		info.setLineWrap(true);
 		info.setWrapStyleWord(true);

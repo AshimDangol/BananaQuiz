@@ -30,6 +30,7 @@ public class BoardGUI extends JFrame {
 		this.user = user;
 		AnimatedBackground bg = new AnimatedBackground();
 		setContentPane(bg);
+		setLayout(new BorderLayout());
 		bg.start();
 
 		panel = new BoardPanel();
@@ -61,7 +62,7 @@ public class BoardGUI extends JFrame {
 		south.add(back);
 		add(south, BorderLayout.SOUTH);
 
-		setMinimumSize(new Dimension(480, 380));
+		setMinimumSize(new Dimension(560, 400));
 		Theme.openCentered(this);
 		setVisible(true);
 	}
