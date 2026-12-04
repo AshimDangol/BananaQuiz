@@ -179,14 +179,14 @@ public class QuizGUI extends JFrame implements ActionListener {
 		center.add(question, BorderLayout.NORTH);
 		picLabel = new FadeImagePanel();
 		picLabel.setBackground(Theme.CARD_BG);
-		JScrollPane picScroll = new JScrollPane(picLabel);
-		picScroll.setPreferredSize(new Dimension(1000, 560));
-		picScroll.setBorder(Theme.card());
-		// opaque card: without it the border ring shows drifting bananas
-		picScroll.setOpaque(true);
-		picScroll.setBackground(Theme.CARD_BG);
-		picScroll.getViewport().setBackground(Theme.CARD_BG);
-		center.add(picScroll, BorderLayout.CENTER);
+		// the panel scales the picture to fit itself, so a viewport would only
+		// pin it at the image's native height and hide the bottom under a bar
+		JPanel picCard = new JPanel(new BorderLayout());
+		picCard.setOpaque(true);
+		picCard.setBackground(Theme.CARD_BG);
+		picCard.setBorder(Theme.card());
+		picCard.add(picLabel, BorderLayout.CENTER);
+		center.add(picCard, BorderLayout.CENTER);
 		JPanel digits = new JPanel(new GridLayout(2, 5, 8, 8));
 		digits.setOpaque(false);
 		digits.setBorder(new javax.swing.border.EmptyBorder(4, 0, 4, 0));
