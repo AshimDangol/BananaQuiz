@@ -13,10 +13,52 @@ run.bat
 or by hand:
 
 ```bat
-javac -d bin src/module-info.java src/com/bananaquiz/engine/*.java src/com/bananaquiz/peripherals/*.java
+javac --module-path lib -d bin src/module-info.java src/com/bananaquiz/engine/*.java src/com/bananaquiz/peripherals/*.java
 copy src\banana1.png bin\
-java -cp bin com.bananaquiz.peripherals.QuizLoginGUI
+java -p "bin;lib" -m BananaQuiz/com.bananaquiz.peripherals.QuizLoginGUI
 ```
+
+## files
+
+only what is tracked in git:
+
+```text
+banana-quiz/
+├── run.bat
+├── README.md
+├── .gitignore
+├── lib/
+│   └── flatlaf-3.6.jar
+└── src/
+    ├── module-info.java
+    ├── banana1.png
+    └── com/bananaquiz/
+        ├── engine/
+        │   ├── BananaFetch.java
+        │   ├── Board.java
+        │   ├── QuizEngine.java
+        │   └── Settings.java
+        └── peripherals/
+            ├── AnimatedBackground.java
+            ├── BoardGUI.java
+            ├── BoardPanel.java
+            ├── ConfettiLayer.java
+            ├── FadeImagePanel.java
+            ├── FlatButtonUI.java
+            ├── LoginData.java
+            ├── MenuGUI.java
+            ├── QuizGUI.java
+            ├── QuizKeyBindings.java
+            ├── QuizLoginGUI.java
+            ├── RingTimer.java
+            ├── RoundedBorder.java
+            ├── SettingsGUI.java
+            └── Theme.java
+```
+
+`lib/flatlaf-3.6.jar` is the only dependency and has to stay next to `bin`
+on the module path. player data, sessions and scores live in
+`~/.bananaquiz/` at runtime and are not part of the repo.
 
 ## notes
 
