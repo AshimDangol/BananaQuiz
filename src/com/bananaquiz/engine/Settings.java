@@ -23,6 +23,9 @@ public class Settings {
 	/** Whether offline questions get a tag.
 	 */
 	public boolean showOffline = true;
+	/** Whether the dark theme is active.
+	 */
+	public boolean dark = true;
 
 	String user;
 
@@ -47,6 +50,7 @@ public class Settings {
 		seconds = 20;
 		liveBoard = true;
 		showOffline = true;
+		dark = true;
 		try {
 			if (!Files.exists(Paths.get(file()))) {
 				return;
@@ -69,6 +73,8 @@ public class Settings {
 					liveBoard = val.equals("true");
 				} else if (key.equals("showOffline")) {
 					showOffline = val.equals("true");
+				} else if (key.equals("dark")) {
+					dark = val.equals("true");
 				}
 			}
 		} catch (Exception e) {
@@ -99,6 +105,7 @@ public class Settings {
 			keep.add(user + ":seconds=" + seconds);
 			keep.add(user + ":liveBoard=" + liveBoard);
 			keep.add(user + ":showOffline=" + showOffline);
+			keep.add(user + ":dark=" + dark);
 			StringBuilder out = new StringBuilder();
 			for (String line : keep) {
 				out.append(line).append(System.lineSeparator());

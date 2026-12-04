@@ -38,8 +38,9 @@ public class SettingsGUI extends JFrame {
 		setContentPane(bg);
 		setLayout(new java.awt.BorderLayout());
 		bg.start();
-		getContentPane().add(buildPanel(new Settings(user)));
-		setMinimumSize(new java.awt.Dimension(440, 320));
+		getContentPane().add(Theme.column(buildPanel(new Settings(user)), 560));
+		setMinimumSize(new java.awt.Dimension(460, 400));
+		setResizable(false);
 		Theme.openCentered(this);
 		setVisible(true);
 	}
@@ -51,6 +52,15 @@ public class SettingsGUI extends JFrame {
 		c.insets = new Insets(8, 10, 8, 10);
 		c.fill = GridBagConstraints.HORIZONTAL;
 		c.anchor = GridBagConstraints.WEST;
+		c.gridx = 0;
+		c.gridy = 0;
+		c.gridwidth = 2;
+		JLabel title = new JLabel("Settings");
+		title.setFont(Theme.font(Font.BOLD, 20));
+		title.setForeground(Theme.TEXT);
+		panel.add(title, c);
+		c.gridwidth = 1;
+		c.gridy = 1;
 		JButton save = buildFields(panel, c, s);
 		buildButtons(panel, c, s, save);
 		return panel;
@@ -64,29 +74,41 @@ public class SettingsGUI extends JFrame {
 		final JCheckBox boardBox = new JCheckBox("show live leaderboard while playing",
 				s.liveBoard);
 		final JCheckBox offBox = new JCheckBox("tag questions loaded offline", s.showOffline);
+		final JCheckBox darkBox = new JCheckBox("dark theme", s.dark);
 		boardBox.setFont(Theme.bodyFont(Font.PLAIN));
 		offBox.setFont(Theme.bodyFont(Font.PLAIN));
-		boardBox.setForeground(Theme.CARD_BG);
-		offBox.setForeground(Theme.CARD_BG);
+		darkBox.setFont(Theme.bodyFont(Font.PLAIN));
+		boardBox.setForeground(Theme.TEXT);
+		offBox.setForeground(Theme.TEXT);
+		darkBox.setForeground(Theme.TEXT);
+		// flip the palette straight away so the choice is visible before
+		// saving; a save keeps it, going back without saving reverts
+		darkBox.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				Theme.setDark(darkBox.isSelected());
+			}
+		});
 		c.gridx = 0;
-		c.gridy = 0;
+		c.gridy = 1;
 		JLabel secLabel = new JLabel("seconds per question:");
 		secLabel.setFont(Theme.bodyFont(Font.PLAIN));
-		secLabel.setForeground(Theme.CARD_BG);
+		secLabel.setForeground(Theme.TEXT);
 		panel.add(secLabel, c);
 		c.gridx = 1;
 		panel.add(secBox, c);
 		c.gridx = 0;
-		c.gridy = 1;
+		c.gridy = 2;
 		c.gridwidth = 2;
 		panel.add(boardBox, c);
-		c.gridy = 2;
+		c.gridy = 3;
 		panel.add(offBox, c);
-		return wireSave(secBox, boardBox, offBox, s);
+		c.gridy = 4;
+		panel.add(darkBox, c);
+		return wireSave(secBox, boardBox, offBox, darkBox, s);
 	}
 
 	private JButton wireSave(final JComboBox<Integer> secBox, final JCheckBox boardBox,
-			final JCheckBox offBox, final Settings s) {
+			final JCheckBox offBox, final JCheckBox darkBox, final Settings s) {
 		JButton save = new JButton("save");
 		Theme.button(save, Theme.ACCENT);
 		save.addActionListener(new ActionListener() {
@@ -94,6 +116,8 @@ public class SettingsGUI extends JFrame {
 				s.seconds = (Integer) secBox.getSelectedItem();
 				s.liveBoard = boardBox.isSelected();
 				s.showOffline = offBox.isSelected();
+				s.dark = darkBox.isSelected();
+				Theme.setDark(s.dark);
 				s.save();
 				JOptionPane.showMessageDialog(SettingsGUI.this, "saved, applies next quiz");
 				back();
@@ -103,19 +127,25 @@ public class SettingsGUI extends JFrame {
 	}
 
 	private void buildButtons(JPanel panel, GridBagConstraints c, Settings s, JButton save) {
-		c.gridy = 3;
+		c.gridy = 5;
+		c.gridx = 0;
+		c.gridwidth = 2;
 		c.fill = GridBagConstraints.NONE;
 		c.anchor = GridBagConstraints.CENTER;
-		panel.add(save, c);
-		c.gridy = 4;
+		JPanel row = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 12, 0));
+		row.setOpaque(false);
+		row.add(save);
 		JButton back = new JButton("back");
 		Theme.button(back, Theme.SURFACE);
 		back.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
+				// leaving without saving reverts the live flip above
+				Theme.setDark(s.dark);
 				back();
 			}
 		});
-		panel.add(back, c);
+		row.add(back);
+		panel.add(row, c);
 	}
 	// menu disposes itself when it opens this window, so close the loop here
 	void back() {

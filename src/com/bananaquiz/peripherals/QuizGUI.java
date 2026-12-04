@@ -15,7 +15,6 @@ import javax.swing.JFrame;
 import javax.swing.OverlayLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingWorker;
@@ -54,8 +53,8 @@ public class QuizGUI extends JFrame implements ActionListener {
 	ConfettiLayer confettiLayer = null;
 	/** Header strip that flashes on an answer. */
 	JPanel status = null;
-	/** Countdown bar. */
-	JProgressBar timeBar = null;
+	/** Circular countdown in the header. */
+	RingTimer ring = null;
 	/** Digit buttons 0-9. */
 	JButton[] numBtns = new JButton[10];
 	/** One-second countdown. */
@@ -72,6 +71,10 @@ public class QuizGUI extends JFrame implements ActionListener {
 	int loadToken = 0;
 	/** Configured seconds per question. */
 	int timeMax = 20;
+	/** API status badge in the header. */
+	JLabel apiBadge = null;
+	/** When the current question arrived. */
+	long apiFetchAt = 0;
 
 	/** @param player logged-in player
 	 */
@@ -97,41 +100,51 @@ public class QuizGUI extends JFrame implements ActionListener {
 		centerWrap.add(buildCenter());
 		confettiLayer = new ConfettiLayer();
 		centerWrap.add(confettiLayer);
-		add(centerWrap, BorderLayout.CENTER);
+		// one capped column keeps picture, digits and feedback edge-aligned;
+		// BorderLayout would stretch each past the cap to the frame width
+		JPanel col = new JPanel(new BorderLayout(0, 6));
+		col.setOpaque(false);
+		col.add(centerWrap, BorderLayout.CENTER);
+		col.add(buildInfoPanel(), BorderLayout.SOUTH);
+		add(Theme.capped(col, 1100), BorderLayout.CENTER);
 		buildSidePanel();
-		add(buildInfoPanel(), BorderLayout.SOUTH);
 		buildTimers();
 		setMinimumSize(new Dimension(620, 600));
-		// quiz runs full screen, the other three windows stay openCentered
+		// opens maximised like the other windows
 		setExtendedState(JFrame.MAXIMIZED_BOTH);
 		newQuestion();
 	}
 
 	private JPanel buildHeader(String player) {
-		JPanel top = new JPanel(new BorderLayout(0, 6));
+		JPanel top = new JPanel(new BorderLayout(0, 8));
 		top.setOpaque(false);
-		status = new JPanel(new BorderLayout());
+		status = new JPanel(new BorderLayout(12, 0));
 		status.setOpaque(true);
 		status.setBackground(Theme.HEADER_BG);
-		status.setBorder(new javax.swing.border.EmptyBorder(6, 10, 6, 10));
-		scoreLabel = new JLabel("player: " + player + "  score: 0");
-		scoreLabel.setFont(Theme.bodyFont(Font.PLAIN));
-		scoreLabel.setForeground(Theme.HEADER_FG);
-		timerLabel = new JLabel(timeMax + "s", JLabel.RIGHT);
-		timerLabel.setForeground(Theme.HEADER_FG);
-		timerLabel.setFont(Theme.font(Font.BOLD, 18));
-		status.add(scoreLabel, BorderLayout.WEST);
-		status.add(timerLabel, BorderLayout.EAST);
+		status.setBorder(new javax.swing.border.EmptyBorder(8, 14, 8, 14));
+		JPanel hudWest = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 12, 0));
+		hudWest.setOpaque(false);
+		JLabel playerTag = new JLabel(player.toUpperCase());
+		playerTag.setFont(Theme.smallFont(Font.BOLD));
+		playerTag.setForeground(new Color(255, 255, 255, 150));
+		scoreLabel = new JLabel("SCORE 0");
+		scoreLabel.setFont(Theme.font(Font.BOLD, 20));
+		scoreLabel.setForeground(Theme.NEON);
+		hudWest.add(playerTag);
+		hudWest.add(scoreLabel);
+		status.add(hudWest, BorderLayout.WEST);
+		// the ring is the timer now: seconds live inside it
+		ring = new RingTimer();
+		JPanel ringWrap = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
+		ringWrap.setOpaque(false);
+		ringWrap.add(ring);
+		status.add(ringWrap, BorderLayout.CENTER);
+		apiBadge = new JLabel("connecting...", JLabel.RIGHT);
+		apiBadge.setFont(Theme.smallFont(Font.PLAIN));
+		apiBadge.setForeground(new Color(255, 255, 255, 150));
+		status.add(apiBadge, BorderLayout.EAST);
 		top.add(status, BorderLayout.NORTH);
-		// thin bar that drains with the timer, yellow when nearly out
-		timeBar = new JProgressBar(0, timeMax);
-		timeBar.setValue(timeMax);
-		timeBar.setForeground(Theme.ACCENT);
-		timeBar.setBackground(Theme.CARD_BORDER);
-		timeBar.setPreferredSize(new Dimension(0, 6));
-		timeBar.setBorderPainted(false);
-		top.add(timeBar, BorderLayout.CENTER);
-		top.add(buildControls(), BorderLayout.SOUTH);
+		top.add(buildControls(), BorderLayout.CENTER);
 		return top;
 	}
 
@@ -160,15 +173,18 @@ public class QuizGUI extends JFrame implements ActionListener {
 		JPanel center = new JPanel(new BorderLayout(0, 6));
 		center.setOpaque(false);
 		question = new JLabel("loading...", JLabel.CENTER);
-		question.setFont(Theme.bodyFont(Font.BOLD));
-		question.setForeground(Theme.CARD_BG);
-		question.setBorder(new javax.swing.border.EmptyBorder(6, 4, 6, 4));
+		question.setFont(Theme.font(Font.BOLD, 19));
+		question.setForeground(Theme.HEADER_FG);
+		question.setBorder(new javax.swing.border.EmptyBorder(8, 4, 8, 4));
 		center.add(question, BorderLayout.NORTH);
 		picLabel = new FadeImagePanel();
 		picLabel.setBackground(Theme.CARD_BG);
 		JScrollPane picScroll = new JScrollPane(picLabel);
 		picScroll.setPreferredSize(new Dimension(1000, 560));
 		picScroll.setBorder(Theme.card());
+		// opaque card: without it the border ring shows drifting bananas
+		picScroll.setOpaque(true);
+		picScroll.setBackground(Theme.CARD_BG);
 		picScroll.getViewport().setBackground(Theme.CARD_BG);
 		center.add(picScroll, BorderLayout.CENTER);
 		JPanel digits = new JPanel(new GridLayout(2, 5, 8, 8));
@@ -176,16 +192,17 @@ public class QuizGUI extends JFrame implements ActionListener {
 		digits.setBorder(new javax.swing.border.EmptyBorder(4, 0, 4, 0));
 		for (int i = 0; i < 10; i++) {
 			numBtns[i] = new JButton(String.valueOf(i));
-			numBtns[i].setFont(Theme.bodyFont(Font.BOLD));
 			numBtns[i].setActionCommand("num" + i);
 			numBtns[i].addActionListener(this);
-			Theme.button(numBtns[i], Theme.ACCENT);
+			Theme.key(numBtns[i]);
 			digits.add(numBtns[i]);
 		}
 		// flow layout keeps the digit buttons at their own size instead of
 		// letting the full screen width stretch each one to 300px
 		JPanel digitWrap = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
-		digitWrap.setOpaque(false);
+		digitWrap.setOpaque(true);
+		digitWrap.setBackground(Theme.CARD_BG);
+		digitWrap.setBorder(Theme.card());
 		digitWrap.add(digits);
 		center.add(digitWrap, BorderLayout.SOUTH);
 		return center;
@@ -196,11 +213,13 @@ public class QuizGUI extends JFrame implements ActionListener {
 		// another window turns up without anyone pressing refresh
 		if (prefs.liveBoard) {
 			JPanel east = new JPanel(new BorderLayout(0, 6));
-			east.setOpaque(false);
-			east.setBorder(new javax.swing.border.EmptyBorder(0, 4, 0, 0));
-			east.add(Theme.banner("Leaderboard", 15), BorderLayout.NORTH);
+			east.setOpaque(true);
+			east.setBackground(Theme.CARD_BG);
+			east.setBorder(Theme.card());
+			east.add(Theme.banner("Leaderboard", 18), BorderLayout.NORTH);
 			liveBoard = new BoardPanel();
 			liveBoard.setOpaque(false);
+			liveBoard.forPlayer(quiz.getPlayer());
 			liveBoard.startLive();
 			east.add(liveBoard, BorderLayout.CENTER);
 			east.setPreferredSize(new Dimension(330, 0));
@@ -208,7 +227,7 @@ public class QuizGUI extends JFrame implements ActionListener {
 		}
 	}
 
-	private JScrollPane buildInfoPanel() {
+	private JPanel buildInfoPanel() {
 		info = new JTextArea(3, 40);
 		info.setFont(Theme.bodyFont(Font.PLAIN));
 		info.setEditable(false);
@@ -219,33 +238,47 @@ public class QuizGUI extends JFrame implements ActionListener {
 		info.setCaretColor(Theme.TEXT);
 		info.setBorder(new javax.swing.border.EmptyBorder(6, 8, 6, 8));
 		JScrollPane infoScroll = new JScrollPane(info);
-		infoScroll.setBorder(Theme.card());
-		return infoScroll;
+		infoScroll.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+		infoScroll.setOpaque(true);
+		infoScroll.setBackground(Theme.CARD_BG);
+		infoScroll.getViewport().setBackground(Theme.CARD_BG);
+		JPanel wrap = new JPanel(new BorderLayout());
+		wrap.setOpaque(true);
+		wrap.setBackground(Theme.CARD_BG);
+		wrap.setBorder(Theme.card(10));
+		wrap.add(infoScroll, BorderLayout.CENTER);
+		return wrap;
+	}
+
+	// no-op: event feed removed, kept so call sites compile without change
+	void logEvent(String text) {
 	}
 
 	private void buildTimers() {
 		countTimer = new Timer(1000, new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				left--;
-				timerLabel.setText(left + "s");
+				if (!quiz.bananaOffline && apiFetchAt > 0) {
+					apiBadge.setText("API live ("
+							+ ((System.currentTimeMillis() - apiFetchAt) / 1000) + "s ago)");
+				}
 				boolean warn = left <= 5;
+				ring.setValue(Math.max(left, 0), timeMax);
+				ring.setWarn(warn);
 				if (warn) {
-					// last 5s pulse the label instead of just recolouring it
+					// last 5s the ring pulses instead of just recolouring
 					if (lowFlash == null || !lowFlash.isRunning()) {
 						startLowFlash();
 					}
 				} else {
 					stopLowFlash();
-					timerLabel.setForeground(Theme.HEADER_FG);
 				}
-				timeBar.setValue(Math.max(left, 0));
-				timeBar.setForeground(warn ? Theme.WARN : Theme.ACCENT);
 				if (left <= 0) {
 					stopLowFlash();
-					timerLabel.setForeground(Theme.WARN);
 					digitsOff();
 					info.setText("time up! answer was " + quiz.bananaSolution);
 					quiz.miss();
+					logEvent("time up -> miss()");
 					updateScore();
 					autoSave();
 					flash(Theme.WARN);
@@ -255,13 +288,14 @@ public class QuizGUI extends JFrame implements ActionListener {
 		});
 	}
 	void updateScore() {
-		scoreLabel.setText("player: " + quiz.getPlayer()
-				+ "  score: " + quiz.getScore() + " tries: " + quiz.getTries());
+		scoreLabel.setText("SCORE " + quiz.getScore() + " / " + quiz.getTries()
+				+ " TRIES");
 	}
 
 	// every answer writes itself out, no save button to press. the live
 	// panel gets reloaded too so the row changes straight away
 	void autoSave() {
+		logEvent("score saved -> scores.txt");
 		Board.save(quiz.getPlayer(), quiz.getScore(), quiz.getTries(), "banana");
 		if (liveBoard != null) {
 			liveBoard.load();
@@ -282,6 +316,7 @@ public class QuizGUI extends JFrame implements ActionListener {
 
 	void newQuestion() {
 		final int myLoad = ++loadToken;
+		logEvent("fetch started -> SwingWorker");
 		countTimer.stop();
 		if (pauseTimer != null) {
 			pauseTimer.stop();
@@ -292,10 +327,8 @@ public class QuizGUI extends JFrame implements ActionListener {
 		stopLowFlash();
 		picLabel.stopFade();
 		confettiLayer.reset();
-		timerLabel.setForeground(Theme.HEADER_FG);
-		timerLabel.setText("--");
-		timeBar.setValue(timeMax);
-		timeBar.setForeground(Theme.ACCENT);
+		ring.setValue(0, timeMax);
+		ring.setWarn(false);
 		digitsOff();
 		question.setText("loading...");
 		info.setText("fetching, wait...");
@@ -318,22 +351,24 @@ public class QuizGUI extends JFrame implements ActionListener {
 					System.out.println("fetch failed: " + e.getMessage());
 				}
 				if (!quiz.acceptBanana(q)) {
+					logEvent("fetch failed -> press skip");
 					question.setText("no question loaded");
 					info.setText("could not load a banana puzzle, press skip to try again");
 					return;
 				}
+				logEvent("fetch done -> " + (q.offline ? "offline fallback" : "API question"));
 				showLoaded();
 			}
 		}.execute();
 	}
 
 	void showLoaded() {
+		apiFetchAt = System.currentTimeMillis();
+		apiBadge.setText(quiz.bananaOffline ? "offline fallback" : "API live (0s ago)");
 		left = timeMax;
-		timerLabel.setText(timeMax + "s");
 		stopLowFlash();
-		timerLabel.setForeground(Theme.HEADER_FG);
-		timeBar.setValue(timeMax);
-		timeBar.setForeground(Theme.ACCENT);
+		ring.setValue(timeMax, timeMax);
+		ring.setWarn(false);
 		countTimer.restart();
 		// the offline tag is optional, some people find it noise
 		String tag = "";
@@ -371,14 +406,13 @@ public class QuizGUI extends JFrame implements ActionListener {
 		flashTimer.start();
 	}
 
-	// last 5 seconds: flip the timer text between warn and bad so the
+	// last 5 seconds: flip the ring between warn and danger so the
 	// countdown feels urgent instead of just sitting one static colour
 	void startLowFlash() {
 		stopLowFlash();
 		lowFlash = new Timer(150, new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				timerLabel.setForeground(
-						timerLabel.getForeground().equals(Theme.WARN) ? Theme.BAD : Theme.WARN);
+				ring.togglePulse();
 			}
 		});
 		lowFlash.start();
@@ -457,6 +491,13 @@ public class QuizGUI extends JFrame implements ActionListener {
 			return;
 		}
 		boolean ok = quiz.checkBanana(guess);
+		logEvent("digit " + guess + " -> checkBanana() -> score " + quiz.getScore());
+		// the pressed button answers back in place, and a miss also
+		// reveals which digit was right
+		flashDigit(numBtns[guess], ok ? Theme.GOOD : Theme.BAD);
+		if (!ok && quiz.bananaSolution >= 0 && quiz.bananaSolution <= 9) {
+			flashDigit(numBtns[quiz.bananaSolution], Theme.GOOD);
+		}
 		if (ok) {
 			info.setText("right! answer was " + quiz.bananaSolution);
 			confettiLayer.burst();
@@ -468,6 +509,39 @@ public class QuizGUI extends JFrame implements ActionListener {
 		updateScore();
 		autoSave();
 		newQuestionDelayed();
+	}
+
+	// recolors one digit key for half a second, then restores the
+	// keycap; independent of the header flash so both can run at once
+	void flashDigit(final JButton b, final Color hit) {
+		b.setBackground(hit);
+		Timer t = new Timer(500, new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				b.setBackground(Theme.SURFACE);
+				((Timer) e.getSource()).stop();
+			}
+		});
+		t.setRepeats(false);
+		t.start();
+	}
+
+	// a disposed quiz must stop ticking: countTimer reaching zero would
+	// otherwise autoSave() from a dead window
+	@Override
+	public void removeNotify() {
+		if (countTimer != null) {
+			countTimer.stop();
+		}
+		if (pauseTimer != null) {
+			pauseTimer.stop();
+		}
+		if (flashTimer != null) {
+			flashTimer.stop();
+		}
+		if (lowFlash != null) {
+			lowFlash.stop();
+		}
+		super.removeNotify();
 	}
 
 	/** Opens a quiz with a test player.

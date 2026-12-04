@@ -115,13 +115,26 @@ public class AnimatedBackground extends JPanel {
 		}
 		Graphics2D g2 = (Graphics2D) g.create();
 		try {
-			if (gradient == null || cachedW != w || cachedH != h) {
+			if (gradient == null || cachedW != w || cachedH != h
+					|| !gradient.getColor1().equals(Theme.HEADER_BG)) {
 				gradient = new GradientPaint(0, 0, Theme.HEADER_BG, 0, h, DARK);
 				cachedW = w;
 				cachedH = h;
 			}
 			g2.setPaint(gradient);
 			g2.fillRect(0, 0, w, h);
+			// three big soft light orbs drifting on sine paths, the way
+			// modern game menus light their backgrounds
+			float t = (System.nanoTime() / 1000000000f);
+			paintOrb(g2, w, h, 0.5f + 0.38f * (float) Math.sin(t * 0.17f),
+					0.34f + 0.3f * (float) Math.cos(t * 0.13f),
+					0.55f * Math.min(w, h), Theme.ACCENT, 46);
+			paintOrb(g2, w, h, 0.22f + 0.3f * (float) Math.sin(t * 0.11f + 2f),
+					0.62f + 0.32f * (float) Math.sin(t * 0.19f + 1f),
+					0.4f * Math.min(w, h), Theme.NEON, 34);
+			paintOrb(g2, w, h, 0.74f + 0.28f * (float) Math.cos(t * 0.15f + 4f),
+					0.18f + 0.3f * (float) Math.sin(t * 0.23f + 3f),
+					0.42f * Math.min(w, h), new Color(125, 211, 252), 30);
 			g2.setComposite(GLOW);
 			for (int i = 0; i < SHAPES; i++) {
 				g2.setColor(TINTS[tint[i]]);
@@ -140,5 +153,21 @@ public class AnimatedBackground extends JPanel {
 		} finally {
 			g2.dispose();
 		}
+	}
+
+	// one soft radial light, centre to transparent
+	private void paintOrb(Graphics2D g2, int w, int h, float fx, float fy,
+			float radius, Color c, int alpha) {
+		float cx = fx * w;
+		float cy = fy * h;
+		if (cx < -radius || cy < -radius || cx > w + radius || cy > h + radius) {
+			return;
+		}
+		java.awt.geom.Point2D.Float center = new java.awt.geom.Point2D.Float(cx, cy);
+		float[] dist = { 0f, 1f };
+		Color[] cols = { new Color(c.getRed(), c.getGreen(), c.getBlue(), alpha),
+				new Color(c.getRed(), c.getGreen(), c.getBlue(), 0) };
+		g2.setPaint(new java.awt.RadialGradientPaint(center, radius, dist, cols));
+		g2.fillRect(0, 0, w, h);
 	}
 }

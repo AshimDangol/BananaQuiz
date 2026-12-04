@@ -5,14 +5,14 @@ import java.awt.Component;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Insets;
+import java.awt.RenderingHints;
 
 import javax.swing.border.AbstractBorder;
 
-/** Rounded outline with a small offset shadow, shared by cards and buttons. */
+/** Rounded neon rim: a bright outline with a soft glow halo, shared by cards and keys. */
 public class RoundedBorder extends AbstractBorder {
 
 	private static final long serialVersionUID = 1L;
-	private static final Color SHADOW = new Color(8, 18, 32, 90);
 
 	/** Corner radius. */
 	private final int arc;
@@ -37,10 +37,15 @@ public class RoundedBorder extends AbstractBorder {
 	public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
 		Graphics2D g2 = (Graphics2D) g.create();
 		try {
-			g2.setColor(SHADOW);
-			g2.drawRoundRect(x + 2, y + 2, width - pad - 2, height - pad - 2, arc, arc);
-			g2.setColor(c.getBackground().darker());
-			g2.drawRoundRect(x + 1, y + 1, width - pad - 2, height - pad - 2, arc, arc);
+			g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+					RenderingHints.VALUE_ANTIALIAS_ON);
+			int w = width - pad * 2 - 1;
+			int h = height - pad * 2 - 1;
+			// one quiet rim: cards should read as panels, not neon signs
+			Color rim = Theme.CARD_BORDER;
+			g2.setColor(new Color(rim.getRed(), rim.getGreen(), rim.getBlue(), 150));
+			g2.setStroke(new java.awt.BasicStroke(1f));
+			g2.drawRoundRect(x + pad, y + pad, w, h, arc, arc);
 		} finally {
 			g2.dispose();
 		}

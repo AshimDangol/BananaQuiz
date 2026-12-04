@@ -1,17 +1,33 @@
-.agent_workspace/
-*.class
+# track only what the submission needs: src/, run.bat, README.md, lib/
+# everything else stays local
+
+# build output
 /bin/
-/out/
+/out*/
+*.class
+
+# runtime data (lives in ~/.bananaquiz, never in the repo)
 users.txt
 session.cookie
 settings*.txt
-Tomato*.zip
-*.docx
+scores.txt
 
-# course material + unit example code, kept local only
+# local-only project material
+.agent_workspace/
+.superpowers/
+production/
 /course/
 /examples/
-
-# docs and form scripts, kept local only
 /docs/
 /tools/
+
+# archives, exports and scratch
+*.zip
+*.docx
+*.log
+/captures/
+
+# editor and agent state
+.kiro/
+.vscode/
+.idea/

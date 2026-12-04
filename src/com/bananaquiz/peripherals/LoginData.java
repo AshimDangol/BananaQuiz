@@ -260,6 +260,31 @@ public class LoginData {
 		}
 	}
 
+	/** @return milliseconds left in the saved session, 0 if missing or expired
+	 */
+	public long sessionMillisLeft() {
+		Path p = dataPath(SESSION_FILE);
+		if (!Files.exists(p)) {
+			return 0;
+		}
+		try {
+			String line = new String(Files.readAllBytes(p), "UTF-8").trim();
+			String[] parts = line.split(":");
+			if (parts.length < 3) {
+				return 0;
+			}
+			return Math.max(0, Long.parseLong(parts[2]) - System.currentTimeMillis());
+		} catch (Exception e) {
+			return 0;
+		}
+	}
+
+	/** @return true when a session cookie file exists on disk
+	 */
+	public boolean hasSessionFile() {
+		return Files.exists(dataPath(SESSION_FILE));
+	}
+
 	/** Deletes the session file.
 	 */
 	public void clearSession() {

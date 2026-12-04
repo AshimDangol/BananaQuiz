@@ -2,11 +2,14 @@ package com.bananaquiz.peripherals;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 // scores window, built on BoardPanel so the table logic lives in one place
@@ -35,10 +38,10 @@ public class BoardGUI extends JFrame {
 
 		panel = new BoardPanel();
 		panel.setOpaque(false);
+		panel.forPlayer(user);
 		// polls like the quiz panel, so a score saved elsewhere turns up
 		// without pressing Refresh (timer stops itself when we dispose)
 		panel.startLive();
-		add(panel, BorderLayout.CENTER);
 
 		JButton refresh = new JButton("Refresh");
 		Theme.button(refresh, Theme.ACCENT);
@@ -56,14 +59,23 @@ public class BoardGUI extends JFrame {
 				dispose();
 			}
 		});
-		JPanel south = new JPanel();
-		south.setOpaque(false);
-		south.add(refresh);
-		south.add(back);
-		add(south, BorderLayout.SOUTH);
+
+		JLabel title = new JLabel("Leaderboard");
+		title.setFont(Theme.font(Font.BOLD, 20));
+		title.setForeground(Theme.TEXT);
+		JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+		actions.setOpaque(false);
+		actions.add(refresh);
+		actions.add(back);
+		JPanel card = new JPanel(new BorderLayout(0, 12));
+		card.setOpaque(false);
+		card.add(title, BorderLayout.NORTH);
+		card.add(panel, BorderLayout.CENTER);
+		card.add(actions, BorderLayout.SOUTH);
+		add(Theme.fillColumn(card, 1100), BorderLayout.CENTER);
 
 		setMinimumSize(new Dimension(560, 400));
-		Theme.openCentered(this);
+		Theme.openMaximized(this);
 		setVisible(true);
 	}
 }
